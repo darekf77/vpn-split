@@ -195,6 +195,13 @@ export class VpnSplit {
     saveHosts(hosts);
   }
 
+  public getHostsString(hosts: EtcHosts) {
+    // console.log(hosts);
+    return saveHosts(hosts,{
+      outputStringOnly:true
+    });
+  }
+
   public applyHostsLocal(hosts: EtcHosts) {
     // console.log(hosts);
     saveHostsLocal(hosts);
@@ -967,9 +974,10 @@ function saveHosts(
   hosts: EtcHosts | HostForServer[],
   options?: {
     saveHostInUserFolder?: boolean;
+    outputStringOnly?:boolean;
   },
-) {
-  const { saveHostInUserFolder } = options || {};
+):string {
+  const { saveHostInUserFolder, outputStringOnly } = options || {};
   if (_.isArray(hosts)) {
     hosts = hosts.reduce((prev, curr) => {
       return _.merge(prev, {
@@ -978,11 +986,15 @@ function saveHosts(
     }, {} as EtcHosts);
   }
   const toSave = parseHost(hosts, !!saveHostInUserFolder);
+  if(options.outputStringOnly) {
+    return toSave;
+  }
   if (saveHostInUserFolder) {
     Helpers.writeFile(HOST_FILE_PATHUSER, toSave);
   } else {
     Helpers.writeFile(HOST_FILE_PATH, toSave);
   }
+  return toSave;
 }
 
 function saveHostsLocal(
